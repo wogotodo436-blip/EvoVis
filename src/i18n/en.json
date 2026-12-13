@@ -1,0 +1,100 @@
+{
+  "brand": {
+    "tagline": "Atlas of Life"
+  },
+  "nav": {
+    "intro": "Start",
+    "timeline": "Timeline",
+    "tree": "Tree of Life",
+    "viewer": "3D Viewer",
+    "compare": "Compare",
+    "about": "About",
+    "primary": "Primary navigation",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "skipToContent": "Skip to content"
+  },
+  "viewer": {
+    "title": "3D Viewer",
+    "rotateHint": "Drag to rotate",
+    "selectOrganism": "Select an organism"
+  },
+  "card": {
+    "period": "Period",
+    "habitat": "Habitat",
+    "diet": "Diet",
+    "size": "Size",
+    "features": "Features"
+  },
+  "compare": {
+    "title": "Compare Organisms",
+    "slot1": "Slot 1",
+    "slot2": "Slot 2"
+  },
+  "home": {
+    "eyebrow": "Interactive phylogeny",
+    "title": "The evolution of life",
+    "titleAccent": "in deep time",
+    "subtitle": "4.6 billion years from the first cells to modern humans — a geological timeline, the tree of life and interactive 3D specimens in one atlas.",
+    "workspace": "Interactive workspace",
+    "workspaceHint": "Select an era or a tree node to open an organism dossier. Drag the 3D model to rotate it.",
+    "hintTimeline": "Pick a geological era",
+    "hintTree": "Follow the tree of life",
+    "hintRotate": "Rotate the 3D model",
+    "interactive": "Interactive",
+    "profileTitle": "Organism dossier",
+    "profileEmpty": "Select an era on the timeline or a node in the tree to open its profile, anatomy and 3D model.",
+    "profileHintTimeline": "Timeline — move through geological time",
+    "profileHintTree": "Tree — trace evolutionary lineages",
+    "profileHintRotate": "3D — rotate and inspect the specimen",
+    "stats": {
+      "deepTime": "Billion years of evolution",
+      "organisms": "Key organisms",
+      "stages": "Geological stages"
+    },
+    "tour": {
+      "eyebrow": "A quick tour",
+      "title": "How the atlas works",
+      "subtitle": "Four steps — from geological time to comparing organisms.",
+      "start": "Start with the timeline",
+      "note": "Pick an organism on the timeline or in the tree — it will appear in the 3D viewer when you open that tab.",
+      "steps": {
+        "timeline": {
+          "title": "Timeline",
+          "text": "Walk through 20 geological stages, from the Hadean to the Holocene. Each card holds key events and organisms."
+        },
+        "tree": {
+          "title": "Tree of Life",
+          "text": "Open the Diagram tab and trace lineages from bacteria to humans. Click a node to select an organism."
+        },
+        "viewer": {
+          "title": "3D Viewer",
+          "text": "Inspect the selected specimen from every side: free rotation, 90° flips, studio lighting and anatomy mode."
+        },
+        "compare": {
+          "title": "Compare",
+          "text": "Place two organisms side by side and compare their ranges, habitats, diets, sizes and key adaptations."
+        }
+      }
+    }
+  },
+  "footer": {
+    "tagline": "An interactive atlas of life's 4.6-billion-year history — from the first cells to modern biodiversity.",
+    "sections": "Sections",
+    "about": "About the project",
+    "aboutText": "EvoVis brings together geological time, phylogenetic relationships and 3D models to make deep time tangible for students and curious minds.",
+    "educational": "Educational project",
+    "builtWith": "Built with Next.js, D3 and Three.js",
+    "rights": "For learning and exploration",
+    "backToTop": "Back to top"
+  },
+  "comparePage": {
+    "eyebrow": "Comparative analysis",
+    "title": "Two organisms, side by side",
+    "subtitle": "Compare anatomy, habitat, diet and key adaptations across evolutionary time.",
+    "back": "Back to workspace",
+    "home": "Workspace",
+    "compare": "Compare",
+    "breadcrumb": "Breadcrumb"
+  }
+}
