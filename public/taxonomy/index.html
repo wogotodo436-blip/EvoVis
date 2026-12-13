@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Таксономия жизни — от Большого взрыва до Homo Sapiens</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=92">
+</head>
+<body class="mode-tree">
+
+<!-- Экран выбора темы (показывается при каждом запуске) -->
+<div id="theme-splash">
+  <div class="ts-box">
+    <div class="ts-logo">🧬</div>
+    <h2 class="ts-title">Таксономия жизни</h2>
+    <p class="ts-sub">Выберите тему оформления</p>
+    <div class="ts-actions">
+      <button class="ts-btn ts-light" id="ts-light">🌞 Светлая</button>
+      <button class="ts-btn ts-dark" id="ts-dark">🌙 Тёмная</button>
+    </div>
+  </div>
+</div>
+
+<div id="toolbar">
+  <h1 data-tip="Клик — сменить эмодзи проекта">🧬 Таксономия жизни</h1>
+  <input id="search" type="text" placeholder="Поиск: русский, латынь, описание…">
+
+  <span class="tb-group" title="Просмотр дерева">
+    <button class="btn tree-only" id="btn-expand" data-tip="Показать всё дерево целиком — все узлы">➕ Развернуть всё</button>
+    <button class="btn tree-only" id="btn-collapse" data-tip="Свернуть: останутся пролог, LUCA и домены">➖ Свернуть всё</button>
+    <button class="btn tree-only" id="btn-density" data-tip="Режим карты: «Компакт» (опорные таксоны) ↔ «Расширенный» (все узлы)">🧬 Расширенный</button>
+  </span>
+
+  <span class="tb-group" title="Вид и навигация">
+    <button class="btn tree-only" id="btn-fit" data-tip="Вписать всё видимое дерево в экран">⛶ Вписать</button>
+    <button class="btn tree-only" id="btn-reset" data-tip="Масштаб 1:1, вид от корня (Большого взрыва)">↺ Сброс</button>
+    <button class="btn tree-only" id="btn-sort" data-tip="Сортировка веток — кликните для выбора">🔀 Авторский</button>
+    <button class="btn tree-only" id="btn-scheme" data-tip="Оформление схемы: премиум ↔ классика">🎨 Премиум</button>
+  </span>
+
+  <span class="tb-group" title="Фильтры и слои">
+    <button class="btn tree-only" id="btn-extinct" data-tip="Фильтр вымирания: все таксоны → только живые → только вымершие">🌍 Все</button>
+    <button class="btn tree-only" id="btn-time" data-tip="Шкала времени: ось геопериодов внизу + раскраска узлов по эпохе">🕐 Время</button>
+    <label class="tree-only" id="depth-wrap" data-tip="Показать уровни дерева до выбранного включительно">
+      Уровень <input type="range" id="depth" min="1" max="10" step="1" value="2"> <span id="depth-val">2</span>
+    </label>
+  </span>
+
+  <span class="tb-group" title="Режимы">
+    <button class="btn" id="btn-film" data-tip="Кинофильм эволюции: ИИ рисует кадры пути жизни и проигрывает их анимацией (нужен прокси 🔌)">🎬 Фильм</button>
+    <button class="btn" id="btn-chat" data-tip="Встроенный чат-ассистент по биологии (Celeris-1)">💬 Чат</button>
+    <button class="btn" id="btn-mode" data-tip="Лента эволюции: ступени от Большого взрыва до человека">🎞 Лента</button>
+  </span>
+
+  <span class="tb-group" title="Инструменты">
+    <button class="btn tree-only" id="btn-tip" data-tip="Карточка при наведении: всплывающая карточка узла (вкл/выкл)">🪪 Карточка</button>
+    <button class="btn tree-only" id="btn-png" data-tip="Скачать текущий вид схемы картинкой PNG">⬇ PNG</button>
+    <button class="tree-only" id="legend-toggle" title="Показать легенду (цвета, периоды, состав)">📊</button>
+  </span>
+
+  <span class="tb-group" title="Прочее">
+    <button class="btn" id="btn-theme" data-tip="Тема оформления: светлая ↔ тёмная">🌙</button>
+    <button id="btn-proxy" title="Прокси поисковиков: статус и запуск" data-tip="Прокси поисковиков (порт 8931): статус, запуск, команда">🔌</button>
+  </span>
+
+  <span id="info">Загрузка…</span>
+</div>
+
+<!-- Поповер прокси поисковиков (кнопка 🔌 в тулбаре) -->
+<div id="proxy-pop" class="hidden">
+  <div class="pp-head">
+    <span>Прокси поисковиков · порт 8931</span>
+    <button id="pp-close" title="Закрыть">×</button>
+  </div>
+  <div id="pp-status">Проверяю…</div>
+  <div class="pp-actions">
+    <a class="btn" id="pp-bat" href="taxonomy://start" data-tip="Запустить прокси — браузер спросит подтверждение">▶ Запустить</a>
+    <button class="btn" id="pp-stop" data-tip="Остановить прокси (порт 8931)">⏹ Остановить</button>
+    <button class="btn" id="pp-refresh" data-tip="Проверить прокси ещё раз">🔄 Проверить</button>
+  </div>
+  <button id="pp-copy" data-tip="Скопировать команду запуска (если протокол taxonomy:// не настроен)">⧉ Копировать команду запуска</button>
+  <div class="pp-note">Для запуска из браузера нужен протокол <b>taxonomy://</b> — первый раз: двойной клик по <b>taxonomy_protocol.reg</b> → «Да». Если протокол не настроен, «▶ Запустить» не сработает — тогда «⧉ Копировать команду» или двойной клик по <b>start_proxy.bat</b>.<br>Нужен для: parallel, exa, liner, you.com и мини-статей «🤖 Сводка» (LLM-провайдеры из llm_providers.json). Без него работают: Вики, tavily, firecrawl, tinyfish и чат.</div>
+</div>
+
+<!-- Выпадающий список сортировки веток -->
+<div id="sort-menu" class="hidden"></div>
+
+<!-- Панель тегов-фильтров (дерево) -->
+<div id="tagbar" class="tree-only"></div>
+
+<!-- Режим 1: дерево таксонов -->
+<div id="canvas"></div>
+
+<!-- Шкала времени (низ дерева, вкл/выкл тумблером «Время») -->
+<div id="timeruler" class="tree-only hidden">
+  <div id="tr-head"><button id="btn-ruler" title="Свернуть/развернуть шкалу времени">▾</button><button id="btn-ruler-fit" title="Показать всю геохронологию (сброс масштаба)">⛶</button><span>🕐 Геохронология (млн лет назад) · <b>ScrollLock</b> на узле — добавить/убрать · <b>колёсико</b> — зум · наведение на точку — имя · клик — убрать</span></div>
+  <svg id="tr-svg"></svg>
+</div>
+
+<!-- Режим 2: лента эволюции (ступени из evolution_mega) -->
+<div id="tl-screen">
+  <div class="stars"></div>
+  <header class="tl-header">
+    <h1>Эволюция Жизни на Земле</h1>
+    <p class="sub">от Большого взрыва до Homo Sapiens · 13.8 миллиарда лет</p>
+    <p class="hint">↕ прокрутите ленту · наведите курсор на ступень для подробностей</p>
+    <div class="legend" id="tl-leg"></div>
+  </header>
+  <div class="wrap"><div id="sc"><svg id="svgbg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+  <footer class="tl-footer">Научная инфографика · этапы эволюции · Visual Timeline of Life on Earth</footer>
+</div>
+
+<!-- Подсказка при наведении (дерево) -->
+<div id="tooltip">
+  <div id="tt-name"></div>
+  <div id="tt-latin"></div>
+  <div id="tt-rank"></div>
+  <div id="tt-era"></div>
+  <div id="tt-desc"></div>
+  <div id="tt-species"></div>
+  <div id="tt-iucn"></div>
+  <div id="tt-counts"></div>
+  <div id="tt-note"></div>
+  <div id="tt-disc"></div>
+  <div id="tt-tags"></div>
+</div>
+
+<!-- Панель выбранного узла (дерево) -->
+<div id="panel" class="hidden">
+  <button id="p-close" title="Закрыть">×</button>
+  <div class="p-name-row"><div id="p-name"></div><button class="p-copy" id="p-copy-name" title="Копировать русское название" aria-label="Копировать русское название">⧉</button></div>
+  <div class="p-latin-row"><div id="p-latin"></div><button class="p-copy" id="p-copy-latin" title="Копировать латинское название" aria-label="Копировать латинское название">⧉</button></div>
+  <div id="p-rank"></div>
+  <div id="p-era"></div>
+  <div id="p-species"></div>
+  <div id="p-desc"></div>
+  <div id="p-iucn"></div>
+  <div id="p-disc"></div>
+  <div id="p-note"></div>
+  <div id="p-tags"></div>
+  <div id="p-path"></div>
+  <div id="p-stats"></div>
+  <div id="p-compare" class="hidden"></div>
+  <div class="p-actions">
+    <button class="btn" id="p-link" data-tip="Скопировать прямую ссылку на этот узел">🔗 Ссылка</button>
+    <button class="btn" id="p-compare-a" data-tip="Сравнить с другим узлом: сначала запомнить этот, потом выбрать второй">⚖ Сравнить</button>
+    <button class="btn" id="p-add" data-tip="Добавить свою ветку внутрь выбранного узла">🌱 Новая ветка</button>
+    <button class="btn" id="p-rename">✏ Переименовать</button>
+    <button class="btn" id="p-delete">🗑 Удалить</button>
+    <button class="btn" id="p-expand">＋ Развернуть</button>
+    <button class="btn" id="p-collapse">－ Свернуть</button>
+    <button class="btn" id="p-expand-n" data-tip="Развернуть на N уровней (число справа)">＋ N ур.</button>
+    <button class="btn" id="p-collapse-n" data-tip="Свернуть до N уровней">－ N ур.</button>
+    <input type="number" id="p-depth" min="1" max="24" value="2" title="Уровней: 1–24">
+    <button class="btn" id="p-zoom">🔍 К узлу</button>
+    <button class="btn" id="p-search" data-tip="Искать в интернете (Википедия + Google/Perplexity)">🌐 Искать</button>
+  </div>
+</div>
+
+<!-- Легенда (дерево) -->
+<div id="legend" class="hidden"></div>
+
+<!-- Панель поиска в интернете -->
+<div id="search-panel" class="hidden">
+  <div class="sp-head">
+    <span id="sp-title">Поиск</span>
+    <div class="sp-head-btns">
+      <button id="sp-size-s" title="Маленькое окно">S</button>
+      <button id="sp-size-m" title="Среднее окно (по умолчанию)">M</button>
+      <button id="sp-size-l" title="Большое окно">L</button>
+      <button id="sp-close" title="Закрыть">×</button>
+    </div>
+  </div>
+  <input id="sp-query" type="text" placeholder="Запрос — можно редактировать…" autocomplete="off" title="Отредактируйте запрос и жмите Enter или выберите движок">
+  <div class="sp-sys-row">
+    <button id="sp-system-toggle" type="button" title="Показать/скрыть системный промт (инструкция для LLM)">⚙ Системный промт</button>
+    <textarea id="sp-system" rows="3" placeholder="Системный промт (инструкция для LLM)" style="display:none"></textarea>
+    <button id="sp-user-toggle" type="button" title="Показать/скрыть шаблон пользовательского промта (мини-статьи)">📝 Промт статьи</button>
+    <textarea id="sp-user" rows="4" placeholder="Шаблон пользовательского промта (инструкция мини-статьи)" style="display:none"></textarea>
+  </div>
+  <div class="sp-engines" id="sp-engines">
+    <button class="sp-engine active" data-eng="wikipedia" title="Wikipedia — без ключа, CORS">Вики</button>
+    <button class="sp-engine" data-eng="tavily" title="tavily — CORS *">tavily</button>
+    <button class="sp-engine" data-eng="firecrawl" title="firecrawl — CORS *">firecrawl</button>
+    <button class="sp-engine" data-eng="tinyfish" title="tinyfish — CORS *">tinyfish</button>
+    <button class="sp-engine" data-eng="parallel" title="parallel — через прокси (node search_proxy.js)">parallel</button>
+    <button class="sp-engine" data-eng="exa" title="exa — через прокси">exa</button>
+    <button class="sp-engine" data-eng="liner" title="liner — через прокси">liner</button>
+    <button class="sp-engine" data-eng="youcom" title="you.com — через прокси">you.com</button>
+    <button class="sp-engine aggregate" data-eng="aggregate" title="Собрать все 8 движков и свести в мини-статью (LLM-переключатель ниже)">🤖 Сводка</button>
+  </div>
+  <div class="sp-llm" id="sp-llm-row">
+    <span class="sp-llm-label">LLM:</span>
+    <select id="sp-llm-provider" title="Провайдер для мини-статьи (Сводка)"></select>
+    <select id="sp-llm-model" title="Модель провайдера"></select>
+    <select id="sp-llm-reasoning" title="Уровень reasoning/effort (показывается, если модель поддерживает)" style="display:none"></select>
+    <button id="sp-models-refresh" title="Обновить список моделей с сервера провайдера (/models)">⟳</button>
+    <button id="sp-key" title="Сменить токен выбранного провайдера">🔑</button>
+    <span class="sp-llm-note" id="sp-llm-note"></span>
+  </div>
+  <div class="sp-actions-row">
+    <button id="sp-search" type="button" title="Запустить поиск по выбранному движку">🔍 Найти</button>
+    <button id="sp-write" type="button" title="Написать мини-статью выбранным LLM">✍ Написать</button>
+  </div>
+  <div class="sp-links">
+    <a id="sp-google" href="#" target="_blank" rel="noopener noreferrer" title="Открыть в Google">🔍 Google</a>
+    <a id="sp-perplexity" href="#" target="_blank" rel="noopener noreferrer" title="Открыть в Perplexity">🧠 Perplexity</a>
+  </div>
+  <div id="sp-results"></div>
+  <div id="sp-resize" title="Растянуть окно"></div>
+</div>
+
+<!-- Панель чата -->
+<div id="chat-panel" class="hidden">
+  <div class="cp-head">
+    <span>💬 Чат</span>
+    <button id="cp-close" title="Закрыть">×</button>
+  </div>
+  <div id="chat-messages"></div>
+  <div class="cp-input">
+    <input id="chat-input" type="text" placeholder="Спроси про таксон — ответит Celeris-1…" autocomplete="off">
+    <button id="chat-send" title="Отправить">➤</button>
+  </div>
+  <input id="chat-key" type="password" placeholder="Celeris API-ключ (пусто = встроенный)">
+</div>
+
+<!-- Кинофильм эволюции: ИИ-кадры + Ken Burns (кнопка 🎬 Фильм) -->
+<div id="film-screen">
+  <div id="film-book">
+    <div id="film-under"><img id="film-b" alt=""></div>
+    <div id="film-leaf">
+      <div class="leaf-front"><img id="film-a" alt=""></div>
+      <div class="leaf-back"></div>
+    </div>
+  </div>
+  <div id="film-cap"></div>
+  <div id="film-prog"></div>
+  <div id="film-status"></div>
+  <div id="film-bar">
+    <button id="lib-toggle" title="Сохранённые генерации (боковое меню)">📂</button>
+    <button id="film-prev" title="Предыдущий кадр">◀</button>
+    <button id="film-play" title="Пауза / продолжить">⏸</button>
+    <button id="film-next" title="Следующий кадр">▶</button>
+    <button id="film-again" title="Сгенерировать кадры заново (~10–20 с на кадр)">🔄</button>
+    <button id="film-stop" title="Остановить генерацию">🛑</button>
+    <button id="film-mute" title="Озвучка: вкл / выкл">🔊</button>
+    <button id="film-voice-pause" title="Пауза / продолжить озвучку (с текущего места)">🎙️</button>
+    <button id="film-voice-replay" title="Повторить озвучку кадра">🔁</button>
+    <button id="map-toggle" title="Схема эволюции (правая панель): Mermaid / лента">🗺️</button>
+    <button id="film-lurk" title="Стиль описаний: Неолурк (сарказм/мемы) / обычный">🐸</button>
+    <button id="film-more" title="Подробная шкала: добавить малые события для любознательных (отдельный режим)">🔬 Подробнее</button>
+    <button id="film-copy" title="Скопировать текст кадра">📋</button>
+    <button id="film-save" title="Сохранить текущие кадры в новую папку (через прокси)">💾</button>
+    <button id="film-style-btn" title="Изменить стиль промта и перегенерировать">🎨</button>
+  </div>
+  <div id="film-scrub">
+    <span id="film-scrub-label">1 / 70</span>
+    <input type="range" id="film-scrub-input" min="1" max="70" step="1" value="1">
+  </div>
+  <div id="film-map" class="hidden">
+    <div id="map-resize" title="Тяни, чтобы изменить ширину"></div>
+    <div class="map-head">
+      <span class="map-title">🗺️ Эволюция</span>
+      <button id="map-tab-mermaid" class="map-tab on" title="Mermaid-схема последовательности кадров">Mermaid</button>
+      <button id="map-tab-long" class="map-tab" title="Длинная лента всех кадров с текстами">Лента</button>
+      <button id="map-close" title="Закрыть">×</button>
+    </div>
+    <div id="map-view-mermaid" class="map-view"></div>
+    <div id="map-view-long" class="map-view hidden"></div>
+  </div>
+  <div id="film-lib" class="hidden">
+    <div class="lib-head"><span>📂 Генерации</span><button id="lib-close" title="Закрыть">×</button></div>
+    <button id="lib-current" class="on">🧬 Текущий</button>
+    <div id="lib-list"></div>
+  </div>
+  <div id="film-style" class="hidden">
+    <div class="fs-head"><span id="film-style-title">🎨 Стиль кадров</span><button id="film-style-close" title="Закрыть">×</button></div>
+    <textarea id="film-style-input" rows="4" spellcheck="false"></textarea>
+    <div class="fs-hint">Этот суффикс добавляется к каждому из 70 промтов. «Применить» перегенерирует текущие кадры или выбранный пак.</div>
+    <button class="btn" id="film-style-apply">Применить</button>
+  </div>
+  <button id="film-close" title="Закрыть (Esc)">×</button>
+</div>
+
+<script src="d3.min.js"></script>
+<script src="mermaid.min.js"></script>
+<script src="data.js?v=52"></script>
+<script src="timeline-data.js?v=52"></script>
+<script src="app.js?v=170"></script>
+<script src="timeline.js?v=42"></script>
+</body>
+</html>
