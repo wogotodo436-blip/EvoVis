@@ -17,8 +17,8 @@ export default async function ViewerPage({
 
   const intro =
     locale === "ru"
-      ? "Выберите организм на шкале времени или в древе — он появится здесь, но вкладка не переключится сама."
-      : "Pick an organism on the timeline or in the tree — it will appear here without switching tabs.";
+      ? "Выберите 3D-модель из списка или организм на шкале времени и в древе — он появится здесь, но вкладка не переключится сама."
+      : "Choose a 3D model from the list or pick an organism on the timeline or in the tree — it will appear here without switching tabs.";
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-2 pb-6">
@@ -33,7 +33,11 @@ export default async function ViewerPage({
         hint={dict.home.hintRotate}
         compact
       >
-        <Model3DClient heightClass="h-[min(68vh,640px)] min-h-[420px]" />
+        <Model3DClient
+          heightClass="h-[min(68vh,640px)] min-h-[420px]"
+          locale={locale}
+          selectLabel={dict.viewer.selectOrganism}
+        />
       </Section>
 
       <div className="mt-5">
